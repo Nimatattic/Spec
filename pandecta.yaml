@@ -14,8 +14,8 @@ site:
     en-US: Nimatattic Standards
   basePath: /standards
   defaultLocale: zh-CN
-  # 站点图标：方章标记，方形透明底。出现在门户站点卡片与顶栏「切换文档」列表。
-  icon: /img/logo.svg
+  # 站点图标：公司三角徽标（方形白底）。出现在门户站点卡片与顶栏「切换文档」列表。
+  icon: /img/logo.png
 
 build:
   contentRoot: docs
