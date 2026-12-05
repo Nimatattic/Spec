@@ -1,0 +1,143 @@
+# 云矩数阁规范（Nimatattic Standards）站点声明
+#
+# 本仓库是「文档独立成仓」布局：整仓就是文档站，声明文件放在仓库根。
+# 仓库里必须有且只有这一份 pandecta.yaml —— 构建器先看根目录，没有才扫描一级子目录，
+# 找到多份会直接报错。
+#
+# 所有对象都是 strict 的：出现未定义字段会让构建直接失败，不要凭直觉加字段。
+# 字段白名单与取值规则以 https://docs.nimatattic.com/guide/llms.txt 为准。
+
+site:
+  id: nimatattic-standards
+  title:
+    zh-CN: 云矩数阁规范
+    en-US: Nimatattic Standards
+  basePath: /standards
+  defaultLocale: zh-CN
+  # 站点图标：方章标记，方形透明底。出现在门户站点卡片与顶栏「切换文档」列表。
+  icon: /img/logo.svg
+
+build:
+  contentRoot: docs
+  assets: public
+
+content:
+  # 规范正文里不出现原始 HTML：条款要能被搜索索引与 llms.txt 完整抽取。
+  allowRawHtml: false
+
+theme:
+  name: pandecta-default
+  options:
+    # 强调色从首页 banner（docs/index.md 的 frontmatter banner: /img/hero.png）取主色。
+    # 这里刻意不写 theme.options.banner：一旦写上，它就成了全站默认页头图，
+    # 每个没有自己 banner 的页面都会多出一张海报。
+    accentColor: banner
+    showBreadcrumbs: true
+    showToc: true
+    showSiteSwitcher: true
+    themeMode: system
+    fluidBackground: true
+    logoText: Standards
+    footerText: 云矩数阁规范 · 由云矩数阁规范中心维护
+
+# nav.path 写站点内页面路径（不含 basePath）：语言与版本前缀由构建器按当前页面补全。
+nav:
+  - title:
+      zh-CN: 关于本站
+      en-US: About
+    path: /about
+  - title:
+      zh-CN: 产品规范
+      en-US: Product
+    path: /product
+    children:
+      - title:
+          zh-CN: 外观与设计语言
+          en-US: Visual language
+        path: /product/design-language
+      - title:
+          zh-CN: 交互模式
+          en-US: Interaction
+        path: /product/interaction
+      - title:
+          zh-CN: 组件与状态
+          en-US: Components
+        path: /product/components
+      - title:
+          zh-CN: 无障碍与可读性
+          en-US: Accessibility
+        path: /product/accessibility
+      - title:
+          zh-CN: 界面文案与术语
+          en-US: UI copy
+        path: /product/writing
+      - title:
+          zh-CN: 设计交付与验收
+          en-US: Handoff
+        path: /product/deliverables
+      - title:
+          zh-CN: 平台差异与适配
+          en-US: Platforms
+        path: /product/platforms
+  - title:
+      zh-CN: 员工行为规范
+      en-US: Staff
+    path: /staff
+    children:
+      - title:
+          zh-CN: 基本行为准则
+          en-US: Code of conduct
+        path: /staff/code-of-conduct
+      - title:
+          zh-CN: 信息与数据安全
+          en-US: Information security
+        path: /staff/information-security
+      - title:
+          zh-CN: 工程与开源行为
+          en-US: Engineering
+        path: /staff/engineering
+      - title:
+          zh-CN: 对外沟通与代表公司
+          en-US: External communication
+        path: /staff/external-communication
+      - title:
+          zh-CN: 举报、申诉与处理
+          en-US: Reporting
+        path: /staff/reporting
+  - title:
+      zh-CN: 对外合作规范
+      en-US: Partners
+    path: /partners
+    children:
+      - title:
+          zh-CN: 合作分级与准入
+          en-US: Engagement tiers
+        path: /partners/engagement
+      - title:
+          zh-CN: 合同、知识产权与品牌授权
+          en-US: Contracts and IP
+        path: /partners/contracts
+      - title:
+          zh-CN: 数据共享与安全边界
+          en-US: Data sharing
+        path: /partners/data-sharing
+      - title:
+          zh-CN: 供应商与外包管理
+          en-US: Suppliers
+        path: /partners/suppliers
+      - title:
+          zh-CN: 变更、退出与审计
+          en-US: Exit and audit
+        path: /partners/exit
+  - title:
+      zh-CN: 术语表
+      en-US: Glossary
+    path: /glossary
+  - title:
+      zh-CN: 修订记录
+      en-US: Changelog
+    path: /changelog
+  - title:
+      zh-CN: 参与与提交
+      en-US: Contributing
+    path: /contributing
