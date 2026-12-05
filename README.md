@@ -1,7 +1,7 @@
 # 云矩数阁规范（Nimatattic Standards）
 
 云矩数阁网络科技（贵州省）有限责任公司（Nimatattic）的规范中心文档仓库。
-上线地址：<https://docs.nimatattic.net/standards>，部署平台为 [Pandecta](https://docs.nimatattic.com/guide)。
+上线地址：<https://docs.nimatattic.com/nimatattic/standards>，部署平台为 [Pandecta](https://docs.nimatattic.com/guide)。
 
 ## 本站约定什么
 
@@ -42,7 +42,7 @@
 - 只用 CommonMark + GFM；不写原始 HTML、脚注、定义列表、`[TOC]`；每个代码块都要标语言。
 - 语气只用四级：必须 / 应当 / 可以 / 不得，定义见 `docs/about.md`。
 
-更细的写法要求（frontmatter、链接、图片、语气）见站内 [参与与提交](https://docs.nimatattic.net/standards/contributing)。
+更细的写法要求（frontmatter、链接、图片、语气）见站内 [参与与提交](https://docs.nimatattic.com/nimatattic/standards/contributing)。
 
 ## 构建与发布
 
