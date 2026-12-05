@@ -21,6 +21,13 @@ build:
   contentRoot: docs
   assets: public
 
+i18n:
+  # 非默认语言的内容放在 i18n/<locale>/ 下，目录结构与 docs/ 完全一致；
+  # 页面身份是 pagePath，与语言无关——译文保持不变的文件名与目录层级。
+  # 缺译文的页面会自动回退到默认语言，并在页面顶部标注。
+  locales: [zh-CN, en-US]
+  strategy: path-prefix
+
 content:
   # 规范正文里不出现原始 HTML：条款要能被搜索索引与 llms.txt 完整抽取。
   allowRawHtml: false
