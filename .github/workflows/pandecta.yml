@@ -1,0 +1,91 @@
+# 推送构建通知（Pandecta）
+#
+# 本仓库的 CI 只做一件事：在 main 有新提交时，用 HMAC 签名的 webhook 通知
+# Pandecta 平台拉取该 commit 并构建文档站。构建过程本身在平台侧完成，
+# 仓库里不执行任何构建脚本。
+#
+# 签名算法（与平台 apps/server/src/services/webhook.ts 一致）：
+#   X-Pandecta-Signature = "sha256=" + HMAC_SHA256(secret, timestamp + "." + rawBody)
+#   X-Pandecta-Timestamp = Unix 秒；平台默认容忍窗口 300 秒，用于防重放。
+#
+# webhook 地址与签名密钥一律取自仓库 Secrets，不落明文：
+#   PANDECTA_WEBHOOK_URL     形如 https://<控制面域名>/api/webhooks/<repoId>
+#   PANDECTA_WEBHOOK_SECRET  平台生成的 whsec_ 开头密钥
+
+name: Notify Pandecta
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一分支串行，避免连续推送时并发打同一个 commit 的 webhook。
+concurrency:
+  group: pandecta-notify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send signed build webhook
+        env:
+          PANDECTA_WEBHOOK_URL: ${{ secrets.PANDECTA_WEBHOOK_URL }}
+          PANDECTA_WEBHOOK_SECRET: ${{ secrets.PANDECTA_WEBHOOK_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PANDECTA_WEBHOOK_URL:-}" ] || [ -z "${PANDECTA_WEBHOOK_SECRET:-}" ]; then
+            echo "::error::缺少 PANDECTA_WEBHOOK_URL 或 PANDECTA_WEBHOOK_SECRET，请在仓库 Secrets 中配置"
+            exit 1
+          fi
+
+          # 请求体不写尾随换行：签名必须覆盖实际发送的字节。
+          body_file="$(mktemp)"
+          printf '{"event":"push","commit":"%s","ref":"%s"}' "$COMMIT_SHA" "$REF_NAME" > "$body_file"
+          echo "payload: $(cat "$body_file")"
+
+          attempt=1
+          max_attempts=3
+          while [ "$attempt" -le "$max_attempts" ]; do
+            timestamp="$(date +%s)"
+            # 每次重试都重新取时间戳，避免窗口过期后被判 stale。
+            signature="$(
+              { printf '%s.' "$timestamp"; cat "$body_file"; } \
+                | openssl dgst -sha256 -hmac "$PANDECTA_WEBHOOK_SECRET" -r \
+                | cut -d' ' -f1
+            )"
+            echo "attempt $attempt/$max_attempts at $timestamp"
+
+            http_code="$(
+              curl -sS -o response.txt -w '%{http_code}' \
+                --max-time 30 \
+                -X POST "$PANDECTA_WEBHOOK_URL" \
+                -H 'content-type: application/json' \
+                -H "X-Pandecta-Timestamp: $timestamp" \
+                -H "X-Pandecta-Signature: sha256=$signature" \
+                -H "user-agent: Nimatattic-Spec-CI" \
+                --data-binary "@$body_file"
+            )" || http_code="000"
+
+            echo "http_status: $http_code"
+            echo "response: $(head -c 1000 response.txt)"
+
+            case "$http_code" in
+              2??) echo "::notice::已通知 Pandecta 构建 $COMMIT_SHA"; rm -f "$body_file" response.txt; exit 0 ;;
+              4??) echo "::error::平台拒绝请求（$http_code），通常是签名或密钥不匹配，重试无意义"; rm -f "$body_file" response.txt; exit 1 ;;
+            esac
+
+            attempt=$((attempt + 1))
+            [ "$attempt" -le "$max_attempts" ] && sleep $((attempt * 3))
+          done
+
+          echo "::error::连续 $max_attempts 次未送达 Pandecta，请检查地址与控制面可用性"
+          rm -f "$body_file" response.txt
+          exit 1
